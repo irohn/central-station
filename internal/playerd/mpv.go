@@ -56,7 +56,9 @@ func StartMPV(ctx context.Context, logger *slog.Logger, socketPath string, extra
 	args := append([]string{
 		"--idle=yes",
 		"--no-video",
-		"--no-terminal",
+		// No keyboard input, but keep mpv's terminal output: --no-terminal
+		// would also drop the yt-dlp errors let through below.
+		"--input-terminal=no",
 		"--really-quiet",
 		// ...except yt-dlp's own errors, which say why a video has no stream.
 		"--msg-level=ytdl_hook=error",
