@@ -21,5 +21,5 @@ jobs:
           helm template central-station charts/central-station --set auth.mode=proxy \
             --set 'auth.trustedProxyCIDRs={10.42.0.2/31}' --set 'auth.allowedDomains={example.com}' >/dev/null
           helm template central-station charts/central-station > /tmp/rendered.yaml
-          helm template central-station docs/helm/central-station-0.3.0.tgz > /tmp/packaged.yaml
+          helm template central-station docs/helm/central-station-0.3.1.tgz > /tmp/packaged.yaml
           diff -u /tmp/rendered.yaml /tmp/packaged.yaml
