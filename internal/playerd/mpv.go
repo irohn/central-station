@@ -58,6 +58,8 @@ func StartMPV(ctx context.Context, logger *slog.Logger, socketPath string, extra
 		"--no-video",
 		"--no-terminal",
 		"--really-quiet",
+		// ...except yt-dlp's own errors, which say why a video has no stream.
+		"--msg-level=ytdl_hook=error",
 		"--no-config",
 		"--ytdl=yes",
 		"--ytdl-format=bestaudio/best",

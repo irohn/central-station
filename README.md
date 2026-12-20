@@ -444,16 +444,17 @@ The zone is paused rather than skipped through when the player cannot play:
   resumes by itself. A player reconnect (node reboot) also resumes.
 - **Tracks keep failing** (three in a row, e.g. yt-dlp out of date): the zone
   pauses on the next track with a "Playback keeps failing" notice instead of
-  burning through the queue. Fix the cause (usually rebuild the player image)
-  and press Resume; a track that plays for a few seconds clears the fault.
+  burning through the queue. Fix the cause (usually rebuild the player image,
+  or give yt-dlp YouTube cookies, below) and press Resume; a track that plays
+  for a few seconds clears the fault.
 
 Both faults appear in `GET .../player` as `fault: {kind, message, since}` and in
 the zone switcher.
 
 ### Player container and audio
 
-`Dockerfile.player` builds a Debian image with mpv, the latest yt-dlp release, and the
-Go agent from `cmd/player`. It runs unprivileged and publishes no ports.
+`Dockerfile.player` builds a Debian image with mpv, the latest yt-dlp release, deno
+(the JavaScript runtime yt-dlp needs for YouTube), and the Go agent from `cmd/player`. It runs unprivileged and publishes no ports.
 
 Audio leaves the container through a host audio socket:
 
@@ -463,6 +464,27 @@ Audio leaves the container through a host audio socket:
 | Linux desktop (PulseAudio or PipeWire) | `PULSE_SOCKET=/run/user/1000/pulse/native`, `MPV_AO=pulse`. If the server rejects the connection, also mount `~/.config/pulse/cookie` to `/tmp/.config/pulse/cookie` |
 | Headless Linux server, no audio daemon | remove the pulse volume, uncomment `devices: /dev/snd` and `group_add: audio` in the compose file, set `MPV_AO=alsa` (optionally `MPV_AUDIO_DEVICE=alsa/hw:0,0`) |
 | macOS (Docker Desktop) | No socket mount is possible; the player connects over TCP to PulseAudio running on the Mac. `brew install pulseaudio`, run `./scripts/mac-audio.sh` (listens on `127.0.0.1:4713`, plays through the Mac's current output device), and set `COMPOSE_FILE=docker-compose.yml:docker-compose.mac.yml` in `.env` so `make up` applies the override. Restart the script after a reboot. |
+
+#### YouTube asks the player to sign in
+
+If every track fails and the player log shows yt-dlp's `Sign in to confirm
+you're not a bot`, YouTube is refusing the address the player connects from;
+a rebuild does not help. Export `cookies.txt` (Netscape format) from a browser
+signed in to YouTube, mount it into the player and point `YTDL_COOKIES` at it,
+for example in `docker-compose.yml`:
+
+```yaml
+    environment:
+      YTDL_COOKIES: /run/secrets/yt-cookies.txt
+    volumes:
+      - ./yt-cookies.txt:/run/secrets/yt-cookies.txt:ro
+```
+
+The player copies the file to a private writable place at start-up (yt-dlp
+writes the jar back) and refuses to start if it is not a Netscape cookies file.
+Use a dedicated Google account, since Google can flag the one whose cookies
+are used, and export fresh cookies when the error returns. With the Helm chart,
+set `player.ytdlCookies.existingSecret` instead (see the chart's README).
 
 yt-dlp is fetched at image build time. When YouTube changes its pages and tracks start
 failing with "error" in the history, rebuild the player image:
