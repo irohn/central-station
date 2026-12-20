@@ -31,7 +31,7 @@ helm upgrade --install central-station central-station/central-station \
   --set 'auth.allowedDomains[0]=skyforceai.com'
 ```
 
-Images are pinned to appVersion (0.0.20), with an optional image.tag override.
+Images are pinned to appVersion (0.0.21), with an optional image.tag override.
 The nginx config is mounted from Helm so its upstream follows the release name.
 Pin workloads to the storage node when using local-path storage.
 
