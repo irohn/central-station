@@ -389,6 +389,16 @@ func (a *Agent) restartMPV(ctx context.Context) error {
 	return nil
 }
 
+// explainPlayError rewrites mpv's "unrecognized file format" for a web page
+// URL: it means yt-dlp found no stream (so mpv tried to play the page itself),
+// most often because YouTube asked this address to sign in.
+func explainPlayError(msg, url string) string {
+	if msg != "unrecognized file format" || !(strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://")) {
+		return msg
+	}
+	return "yt-dlp could not get a stream for this video (YouTube may be asking this player to sign in: set YTDL_COOKIES; the player log has yt-dlp's own error)"
+}
+
 // isOutputError reports whether an mpv end-file error means the audio output
 // could not be opened (as opposed to the track being unplayable).
 func isOutputError(msg string) bool {
@@ -561,6 +571,9 @@ func (a *Agent) handleMPVEvent(ev MPVEvent) (player.ClientMessage, bool) {
 				msg = "mpv could not play this item (is yt-dlp up to date?)"
 			}
 			id := a.loadedItem.ID
+			if a.loadedItem.Track != nil {
+				msg = explainPlayError(msg, a.loadedItem.Track.URL)
+			}
 			a.loadedItem = nil
 			if isOutputError(msg) {
 				if !a.outputFailed {

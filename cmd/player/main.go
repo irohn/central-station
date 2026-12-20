@@ -37,6 +37,15 @@ func main() {
 	if defaultDevice != "" {
 		mpvArgs = append(mpvArgs, "--audio-device="+defaultDevice)
 	}
+	if cookies := strings.TrimSpace(os.Getenv("YTDL_COOKIES")); cookies != "" {
+		args, err := playerd.PrepareYTDLCookies(cookies, os.TempDir())
+		if err != nil {
+			logger.Error("YTDL_COOKIES", "err", err)
+			os.Exit(2)
+		}
+		mpvArgs = append(mpvArgs, args...)
+		logger.Info("yt-dlp cookies loaded", "from", cookies)
+	}
 	if extra := strings.TrimSpace(os.Getenv("MPV_EXTRA_ARGS")); extra != "" {
 		mpvArgs = append(mpvArgs, strings.Fields(extra)...)
 	}

@@ -77,3 +77,9 @@ player:
   pulseDirectory: /run/user/1000/pulse
   # Optional PulseAudio authentication cookie from the same desktop user.
   pulseCookie: ""
+  # Optional YouTube cookies for yt-dlp: a Secret holding a cookies.txt
+  # (Netscape format) exported from a signed-in browser. Needed when YouTube
+  # answers this address with "Sign in to confirm you're not a bot".
+  ytdlCookies:
+    existingSecret: ""
+    key: cookies.txt

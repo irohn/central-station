@@ -31,7 +31,7 @@ helm upgrade --install central-station central-station/central-station \
   --set 'auth.allowedDomains[0]=skyforceai.com'
 ```
 
-Images are pinned to appVersion (0.0.19), with an optional image.tag override.
+Images are pinned to appVersion (0.0.20), with an optional image.tag override.
 The nginx config is mounted from Helm so its upstream follows the release name.
 Pin workloads to the storage node when using local-path storage.
 
@@ -127,3 +127,20 @@ host's default output (including Bluetooth) is used unless a zone selects an
 output in the app. PipeWire/PulseAudio must be running on the host; Bluetooth
 pairing and reconnection remain host responsibilities. With user lingering
 disabled, the desktop audio session may stop after logout.
+
+If every track fails with "Playback keeps failing" and the player log shows
+yt-dlp's `Sign in to confirm you're not a bot`, YouTube is refusing the
+address the player connects from. Give yt-dlp the cookies of a signed-in
+YouTube session: export `cookies.txt` (Netscape format) from a browser, put it
+in a Secret and name it in `player.ytdlCookies.existingSecret` (the key
+defaults to `cookies.txt`, set `player.ytdlCookies.key` otherwise):
+
+```sh
+kubectl -n skyforce create secret generic central-station-ytdl-cookies --from-file=cookies.txt
+```
+
+The player copies the file to a private writable location at start-up (yt-dlp
+writes the jar back) and refuses to start if it is not a Netscape cookies
+file. Google can flag the account the cookies come from, so use a dedicated
+one. Cookies expire: when the error comes back, export fresh ones, update the
+Secret and restart the player.
