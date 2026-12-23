@@ -11,29 +11,24 @@ import (
 )
 
 // PrepareYTDLCookies makes a cookies.txt (Netscape format, as exported from a
-// signed-in browser) available to yt-dlp and returns the mpv arguments that
-// pass it on. YouTube asks some addresses to "sign in to confirm you're not a
+// signed-in browser) available to yt-dlp and returns the path to give it. YouTube asks some addresses to "sign in to confirm you're not a
 // bot"; with no cookies every track then fails.
 //
 // The file is copied into dir first: yt-dlp writes the jar back when it
 // finishes, and a mounted Secret is read-only.
-func PrepareYTDLCookies(src, dir string) ([]string, error) {
+func PrepareYTDLCookies(src, dir string) (string, error) {
 	data, err := os.ReadFile(src)
 	if err != nil {
-		return nil, fmt.Errorf("read yt-dlp cookies: %w", err)
+		return "", fmt.Errorf("read yt-dlp cookies: %w", err)
 	}
 	if err := checkNetscapeCookies(data); err != nil {
-		return nil, fmt.Errorf("yt-dlp cookies %s: %w", src, err)
+		return "", fmt.Errorf("yt-dlp cookies %s: %w", src, err)
 	}
 	dst := filepath.Join(dir, "ytdl-cookies.txt")
-	// mpv splits raw options on commas, so the path must not contain one.
-	if strings.Contains(dst, ",") {
-		return nil, fmt.Errorf("yt-dlp cookies path %q must not contain a comma", dst)
-	}
 	if err := os.WriteFile(dst, data, 0o600); err != nil {
-		return nil, fmt.Errorf("copy yt-dlp cookies: %w", err)
+		return "", fmt.Errorf("copy yt-dlp cookies: %w", err)
 	}
-	return []string{"--ytdl-raw-options-append=cookies=" + dst}, nil
+	return dst, nil
 }
 
 // checkNetscapeCookies rejects what yt-dlp would refuse, so a wrong file is

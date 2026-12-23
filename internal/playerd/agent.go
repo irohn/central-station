@@ -35,6 +35,8 @@ type Agent struct {
 	// failures: once mpv's output has failed it will not open again in the
 	// same process, so the retry restarts mpv.
 	StartMPV func(ctx context.Context) (*MPV, error)
+	// YTDL downloads the tracks mpv plays.
+	YTDL *YTDL
 
 	ProgressInterval time.Duration
 	// DeviceRefresh is how often the output list is re-read from mpv, since
@@ -52,6 +54,7 @@ type Agent struct {
 
 	// state owned by the run loop
 	loadedItem *queue.Item
+	stream     *Stream // the download behind loadedItem
 	paused     bool
 	volume     int // last level applied to mpv; -1 until the first state
 	// requestedDevice is what the API asked for ("auto" = OS default);
@@ -257,7 +260,7 @@ func (a *Agent) session(ctx context.Context) error {
 					Type:     "progress",
 					ItemID:   a.loadedItem.ID,
 					Position: a.MPV.GetFloat(sctx, "time-pos"),
-					Duration: a.MPV.GetFloat(sctx, "duration"),
+					Duration: a.duration(sctx),
 				})
 			} else {
 				// Heartbeat so the server's read deadline is not hit while idle.
@@ -265,6 +268,15 @@ func (a *Agent) session(ctx context.Context) error {
 			}
 		}
 	}
+}
+
+// duration is the loaded track's length: yt-dlp's, or else mpv's. For a
+// segmented stream mpv only knows how much has arrived so far.
+func (a *Agent) duration(ctx context.Context) float64 {
+	if d := a.stream.Duration(); d > 0 {
+		return d
+	}
+	return a.MPV.GetFloat(ctx, "duration")
 }
 
 // refreshDevices re-reads mpv's output list.
@@ -389,16 +401,6 @@ func (a *Agent) restartMPV(ctx context.Context) error {
 	return nil
 }
 
-// explainPlayError rewrites mpv's "unrecognized file format" for a web page
-// URL: it means yt-dlp found no stream (so mpv tried to play the page itself),
-// most often because YouTube asked this address to sign in.
-func explainPlayError(msg, url string) string {
-	if msg != "unrecognized file format" || !(strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://")) {
-		return msg
-	}
-	return "yt-dlp could not get a stream for this video (YouTube may be asking this player to sign in: set YTDL_COOKIES; the player log has yt-dlp's own error)"
-}
-
 // isOutputError reports whether an mpv end-file error means the audio output
 // could not be opened (as opposed to the track being unplayable).
 func isOutputError(msg string) bool {
@@ -442,7 +444,8 @@ func (a *Agent) reconcile(ctx context.Context, st player.DesiredState) {
 		return
 	case a.loadedItem == nil || a.loadedItem.ID != st.Current.ID:
 		a.Logger.Info("loading", "item", st.Current.ID, "title", st.Current.Track.Title, "url", st.Current.Track.URL)
-		if err := a.MPV.LoadURL(ctx, st.Current.Track.URL); err != nil {
+		a.stream = a.YTDL.Open(st.Current.Track.URL)
+		if err := a.MPV.LoadURL(ctx, a.stream.URL); err != nil {
 			a.Logger.Error("loadfile", "err", err)
 		}
 		a.loadedItem = st.Current
@@ -552,6 +555,14 @@ func (a *Agent) download(ctx context.Context, path, base string) (string, error)
 	return name, nil
 }
 
+// trackFailed drops the loaded item and reports it as unplayable.
+func (a *Agent) trackFailed(msg string) player.ClientMessage {
+	id := a.loadedItem.ID
+	a.loadedItem = nil
+	a.Logger.Error("playback error", "item", id, "err", msg)
+	return player.ClientMessage{Type: "ended", ItemID: id, Reason: "error", Error: msg}
+}
+
 // handleMPVEvent converts mpv events into protocol messages.
 func (a *Agent) handleMPVEvent(ev MPVEvent) (player.ClientMessage, bool) {
 	switch ev.Event {
@@ -561,6 +572,9 @@ func (a *Agent) handleMPVEvent(ev MPVEvent) (player.ClientMessage, bool) {
 		}
 		switch ev.Reason {
 		case "eof":
+			if err := a.stream.Err(); err != nil {
+				return a.trackFailed(err.Error()), true // the download broke off part-way
+			}
 			a.Logger.Info("finished", "item", a.loadedItem.ID)
 			id := a.loadedItem.ID
 			a.loadedItem = nil
@@ -568,22 +582,21 @@ func (a *Agent) handleMPVEvent(ev MPVEvent) (player.ClientMessage, bool) {
 		case "error":
 			msg := ev.FileErr
 			if msg == "" {
-				msg = "mpv could not play this item (is yt-dlp up to date?)"
+				msg = "mpv could not play this item"
 			}
-			id := a.loadedItem.ID
-			if a.loadedItem.Track != nil {
-				msg = explainPlayError(msg, a.loadedItem.Track.URL)
-			}
-			a.loadedItem = nil
 			if isOutputError(msg) {
+				id := a.loadedItem.ID
+				a.loadedItem = nil
 				if !a.outputFailed {
 					a.Logger.Error("audio output unavailable; holding playback", "item", id, "err", msg)
 				}
 				a.outputFailed = true
 				return player.ClientMessage{Type: "output_error", ItemID: id, Error: msg + " (device unplugged or no sound server?)"}, true
 			}
-			a.Logger.Error("playback error", "item", id, "err", msg)
-			return player.ClientMessage{Type: "ended", ItemID: id, Reason: "error", Error: msg}, true
+			if err := a.stream.Err(); err != nil {
+				msg = err.Error() // the cause; mpv only knows the open failed
+			}
+			return a.trackFailed(msg), true
 		}
 		// "stop" / "redirect" / "quit": caused by us, ignore.
 	case "property-change":

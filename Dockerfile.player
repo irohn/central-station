@@ -21,9 +21,8 @@ RUN curl -fsSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp 
  && chmod +x /usr/local/bin/yt-dlp && yt-dlp --version
 # yt-dlp needs a JavaScript runtime to solve YouTube's player challenges
 # (https://github.com/yt-dlp/yt-dlp/wiki/EJS). Without one it falls back to a
-# single client that YouTube answers with "Sign in to confirm you're not a bot",
-# mpv then opens the watch page itself and every track fails with
-# "unrecognized file format". Deno is the runtime yt-dlp enables by default.
+# single client that YouTube answers with "Sign in to confirm you're not a bot"
+# and every track fails. Deno is the runtime yt-dlp enables by default.
 COPY --from=denoland/deno:bin /deno /usr/local/bin/deno
 RUN deno --version
 COPY --from=build /out/player /usr/local/bin/player

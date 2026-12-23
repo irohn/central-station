@@ -31,7 +31,7 @@ helm upgrade --install central-station central-station/central-station \
   --set 'auth.allowedDomains[0]=skyforceai.com'
 ```
 
-Images are pinned to appVersion (0.0.21), with an optional image.tag override.
+Images are pinned to appVersion (0.0.23), with an optional image.tag override.
 The nginx config is mounted from Helm so its upstream follows the release name.
 Pin workloads to the storage node when using local-path storage.
 
@@ -127,6 +127,10 @@ host's default output (including Bluetooth) is used unless a zone selects an
 output in the app. PipeWire/PulseAudio must be running on the host; Bluetooth
 pairing and reconnection remain host responsibilities. With user lingering
 disabled, the desktop audio session may stop after logout.
+
+Cookies are normally not needed: the player also asks YouTube as an embedded
+player, which is not told to sign in. They help with videos that cannot be
+embedded, or if YouTube closes that route.
 
 If every track fails with "Playback keeps failing" and the player log shows
 yt-dlp's `Sign in to confirm you're not a bot`, YouTube is refusing the

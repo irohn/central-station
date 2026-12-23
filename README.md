@@ -456,6 +456,14 @@ the zone switcher.
 `Dockerfile.player` builds a Debian image with mpv, the latest yt-dlp release, deno
 (the JavaScript runtime yt-dlp needs for YouTube), and the Go agent from `cmd/player`. It runs unprivileged and publishes no ports.
 
+yt-dlp downloads each track and the agent hands the audio to mpv over a loopback
+URL. mpv does not fetch YouTube's media URLs itself: signed-in ones answer it with
+403. yt-dlp's error, if any, is what the app shows and what the player log records.
+
+It also asks YouTube as the embedded player (`web_embedded`), which works without
+cookies from addresses YouTube otherwise tells to sign in. Videos whose owner
+disabled embedding still need cookies there.
+
 Audio leaves the container through a host audio socket:
 
 | Host | `.env` settings |

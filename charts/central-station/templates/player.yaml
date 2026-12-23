@@ -55,7 +55,9 @@ spec:
             {{- end }}
           resources:
             requests: {cpu: 100m, memory: 128Mi}
-            limits: {memory: 512Mi}
+            # Starting a track peaks near 420Mi (yt-dlp's JavaScript runtime);
+            # announcements and mpv's buffer come on top.
+            limits: {memory: 1Gi}
           volumeMounts:
             - name: pulse
               mountPath: /run/pulse

@@ -37,17 +37,23 @@ func main() {
 	if defaultDevice != "" {
 		mpvArgs = append(mpvArgs, "--audio-device="+defaultDevice)
 	}
-	if cookies := strings.TrimSpace(os.Getenv("YTDL_COOKIES")); cookies != "" {
-		args, err := playerd.PrepareYTDLCookies(cookies, os.TempDir())
-		if err != nil {
+	if extra := strings.TrimSpace(os.Getenv("MPV_EXTRA_ARGS")); extra != "" {
+		mpvArgs = append(mpvArgs, strings.Fields(extra)...)
+	}
+
+	var cookies string
+	if src := strings.TrimSpace(os.Getenv("YTDL_COOKIES")); src != "" {
+		var err error
+		if cookies, err = playerd.PrepareYTDLCookies(src, os.TempDir()); err != nil {
 			logger.Error("YTDL_COOKIES", "err", err)
 			os.Exit(2)
 		}
-		mpvArgs = append(mpvArgs, args...)
-		logger.Info("yt-dlp cookies loaded", "from", cookies)
+		logger.Info("yt-dlp cookies loaded", "from", src)
 	}
-	if extra := strings.TrimSpace(os.Getenv("MPV_EXTRA_ARGS")); extra != "" {
-		mpvArgs = append(mpvArgs, strings.Fields(extra)...)
+	ytdl, err := playerd.StartYTDL(ctx, logger, "yt-dlp", cookies)
+	if err != nil {
+		logger.Error("start yt-dlp server", "err", err)
+		os.Exit(1)
 	}
 
 	socketPath := envOr("MPV_SOCKET", "/tmp/mpv.sock")
@@ -61,7 +67,7 @@ func main() {
 	}
 	logger.Info("mpv ready", "name", name, "api", apiURL, "args", mpvArgs)
 
-	agent := &playerd.Agent{APIURL: apiURL, Token: token, Name: name, Logger: logger, MPV: mpv, StartMPV: startMPV, ProgressInterval: 2 * time.Second, AudioArgs: mpvArgs, DefaultDevice: defaultDevice}
+	agent := &playerd.Agent{APIURL: apiURL, Token: token, Name: name, Logger: logger, MPV: mpv, StartMPV: startMPV, YTDL: ytdl, ProgressInterval: 2 * time.Second, AudioArgs: mpvArgs, DefaultDevice: defaultDevice}
 	defer func() { agent.MPV.Close() }()
 	if err := agent.Run(ctx); err != nil {
 		logger.Error("agent stopped", "err", err)
