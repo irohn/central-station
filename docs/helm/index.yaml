@@ -2,8 +2,19 @@ apiVersion: v1
 entries:
   central-station:
   - apiVersion: v2
+    appVersion: 0.0.24
+    created: "2026-12-23T15:45:12.059930196+02:00"
+    description: Central Station behind a private Tailscale ingress, signed in from
+      the tailnet identity or Google
+    digest: 704137754fdd30cb4e928eeca8f1a693a868b96e11d1450c7a60063ad041acfd
+    name: central-station
+    type: application
+    urls:
+    - https://raw.githubusercontent.com/irohn/central-station/master/docs/helm/central-station-0.3.3.tgz
+    version: 0.3.3
+  - apiVersion: v2
     appVersion: 0.0.23
-    created: "2026-12-23T10:29:03.869397585+02:00"
+    created: "2026-12-23T15:45:12.059357714+02:00"
     description: Central Station behind a private Tailscale ingress, signed in from
       the tailnet identity or Google
     digest: 3ced494eaa8db9ba68c2c7270c6c8434d031238056ffb8432847d171a70f3244
@@ -14,7 +25,7 @@ entries:
     version: 0.3.2
   - apiVersion: v2
     appVersion: 0.0.21
-    created: "2026-12-23T10:29:03.868970779+02:00"
+    created: "2026-12-23T15:45:12.058593011+02:00"
     description: Central Station behind a private Tailscale ingress, signed in from
       the tailnet identity or Google
     digest: 7c64ff49465031e9ebafbb0e0865cdbbaa4007f4a9a6c7b501538702d915919b
@@ -25,7 +36,7 @@ entries:
     version: 0.3.1
   - apiVersion: v2
     appVersion: 0.0.20
-    created: "2026-12-23T10:29:03.868550027+02:00"
+    created: "2026-12-23T15:45:12.057804922+02:00"
     description: Central Station behind a private Tailscale ingress, signed in from
       the tailnet identity or Google
     digest: 6718c5ad0f9410a4ea1a358e1019bf1a8e1feaf1ba42fe826ba6b16ca91852df
@@ -36,7 +47,7 @@ entries:
     version: 0.3.0
   - apiVersion: v2
     appVersion: 0.0.19
-    created: "2026-12-23T10:29:03.867924295+02:00"
+    created: "2026-12-23T15:45:12.057051599+02:00"
     description: Central Station behind a private Tailscale ingress, signed in from
       the tailnet identity or Google
     digest: bf9027cad69765d1fa88fe142028224984ac7e5df8264c1612f41cbbbe943e60
@@ -47,7 +58,7 @@ entries:
     version: 0.2.0
   - apiVersion: v2
     appVersion: 0.0.17
-    created: "2026-12-23T10:29:03.867300363+02:00"
+    created: "2026-12-23T15:45:12.056290233+02:00"
     description: Central Station with Google sign-in and private Tailscale ingress
     digest: eacd903a5ca728e03a1ba1c32d965d269df6fae980567643bc37a5540694e756
     name: central-station
@@ -57,7 +68,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 0.0.17
-    created: "2026-12-23T10:29:03.866806842+02:00"
+    created: "2026-12-23T15:45:12.055572004+02:00"
     description: Central Station with Google sign-in and private Tailscale ingress
     digest: b46832f130d9db58fc1a59b76009f34010c8967b833d843d18b4442ce12a5cea
     name: central-station
@@ -65,4 +76,4 @@ entries:
     urls:
     - https://raw.githubusercontent.com/irohn/central-station/master/docs/helm/central-station-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-23T10:29:03.865143869+02:00"
+generated: "2026-12-23T15:45:12.054874005+02:00"
