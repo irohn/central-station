@@ -171,7 +171,7 @@ func postgresPool(t *testing.T) *pgxpool.Pool {
 	if err := db.Migrate(ctx, pool); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `TRUNCATE users, queue_items, queue_playlists, playback, history, settings`); err != nil {
+	if _, err := pool.Exec(ctx, `TRUNCATE users, queue_items, queue_playlists, playback, history, settings CASCADE`); err != nil {
 		t.Fatal(err)
 	}
 	return pool

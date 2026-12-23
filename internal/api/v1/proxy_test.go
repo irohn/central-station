@@ -12,6 +12,7 @@ import (
 	"central-station/internal/auth"
 	"central-station/internal/clips"
 	"central-station/internal/config"
+	"central-station/internal/library"
 	"central-station/internal/provider"
 	"central-station/internal/settings"
 	"central-station/internal/store"
@@ -41,7 +42,7 @@ func newProxyAPI(t *testing.T, cidrs string, extra map[string]string) *testAPI {
 	}
 	srv := httptest.NewServer(Handler(Deps{
 		Config: cfg, Users: store.NewMemory(), Zones: testZones(t, cfg, reg), Clips: cs, TTS: tts.New(""),
-		Settings: settings.NewMemory(), Alerts: alerts.NewMemory(), Providers: reg,
+		Settings: settings.NewMemory(), Alerts: alerts.NewMemory(), Library: library.NewMemory(), Providers: reg,
 		Sessions: auth.NewSessions(cfg.SessionSecret, time.Hour, false),
 	}))
 	t.Cleanup(srv.Close)

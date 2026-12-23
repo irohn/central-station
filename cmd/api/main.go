@@ -21,6 +21,7 @@ import (
 	"central-station/internal/config"
 	"central-station/internal/db"
 	"central-station/internal/fallback"
+	"central-station/internal/library"
 	"central-station/internal/mail"
 	"central-station/internal/provider"
 	"central-station/internal/provider/youtube"
@@ -97,6 +98,7 @@ func run() error {
 		settingsStore settings.Store
 		clipStore     clips.Store
 		alertStore    alerts.Store
+		libraryStore  library.Store
 		ready         = func() bool { return true }
 	)
 	if cfg.DatabaseURL != "" {
@@ -114,6 +116,7 @@ func run() error {
 		settingsStore = settings.NewPostgres(pool)
 		clipStore = clips.NewPostgres(pool)
 		alertStore = alerts.NewPostgres(pool)
+		libraryStore = library.NewPostgres(pool)
 		ready = func() bool {
 			pctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()
@@ -127,6 +130,7 @@ func run() error {
 		settingsStore = settings.NewMemory()
 		clipStore = clips.NewMemory()
 		alertStore = alerts.NewMemory()
+		libraryStore = library.NewMemory()
 	}
 	if err := clips.EnsureBuiltins(ctx, clipStore); err != nil {
 		return fmt.Errorf("install bundled chimes: %w", err)
@@ -180,6 +184,7 @@ func run() error {
 		TTS:       ttsClient,
 		Settings:  settingsStore,
 		Alerts:    alertStore,
+		Library:   libraryStore,
 		Mail:      &mail.Client{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, From: cfg.SMTPFrom, StartTLS: cfg.SMTPStartTLS},
 		Providers: registry,
 		Sessions:  auth.NewSessions(cfg.SessionSecret, cfg.SessionTTL, cfg.CookieSecure),

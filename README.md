@@ -114,6 +114,9 @@ All endpoints are under `/api/v1` and return JSON. Errors have one shape:
 | POST | `/api/v1/auth/dev/login` | – | dev mode only |
 | POST | `/api/v1/auth/logout` | – | clears the cookie |
 | GET | `/api/v1/me` | signed in | current user + permissions |
+| GET | `/api/v1/me/playlists` | signed in | your saved playlists, newest first |
+| POST | `/api/v1/me/playlists` | `playlist:write` | body `{"input": "<playlist url>"}`; `201`, or `200` when already saved |
+| DELETE | `/api/v1/me/playlists/{id}` | signed in | only your own |
 | GET | `/api/v1/roles` | signed in | role → permission matrix |
 | GET | `/api/v1/providers` | signed in | registered providers, default marked |
 | POST | `/api/v1/tracks/resolve` | `track:resolve` | resolve URL / search without queueing |
@@ -279,6 +282,16 @@ manager, `playlist:remove_any`) can toggle shuffle or skip the whole playlist
 from the Playlists card. Tracks it produces carry `source: "playlist"` plus the
 playlist id and title. API: `POST /queue {"input": <playlist url>, "shuffle": bool}`,
 `PATCH /queue/playlists/{id} {"shuffle": bool}`, `DELETE /queue/playlists/{id}`.
+
+### My playlists
+
+Anyone who can queue playlists can keep a personal list of them on the queue
+page: paste a public or unlisted YouTube playlist link once, then queue it with
+one click. No YouTube sign-in is involved, so private playlists don't work.
+Only the owner sees the list, it holds up to 100 playlists, and it is shared by
+all zones. The link, title, thumbnail and track count are stored in
+`saved_playlists`; the tracks are read from YouTube each time it is queued (up to 300, or the
+first 100 without `YOUTUBE_API_KEY`).
 
 ### Reaching the app under several names
 

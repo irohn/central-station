@@ -17,6 +17,7 @@ import (
 	"central-station/internal/auth"
 	"central-station/internal/clips"
 	"central-station/internal/config"
+	"central-station/internal/library"
 	"central-station/internal/provider"
 	"central-station/internal/queue"
 	"central-station/internal/settings"
@@ -119,6 +120,7 @@ func newTestAPIWith(t *testing.T, extra map[string]string) *testAPI {
 		TTS:       tts.New(""),
 		Settings:  settings.NewMemory(),
 		Alerts:    alerts.NewMemory(),
+		Library:   library.NewMemory(),
 		Providers: reg,
 		Sessions:  auth.NewSessions(cfg.SessionSecret, time.Hour, false),
 	})

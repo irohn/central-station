@@ -295,6 +295,7 @@ textarea:focus { outline: none; border-color: var(--accent); }
   .card { padding: 0.85rem; border-radius: 12px; }
   .thumb { width: 96px; }
   .thumb.small { width: 56px; }
+  .saved-row .title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .btn.icon { min-width: 38px; min-height: 38px; }
   .controls .btn { flex: 1; text-align: center; }
   .track-row .actions .btn { padding: 0.3rem 0.5rem; }
