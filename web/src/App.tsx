@@ -9,6 +9,7 @@ import { Login } from "./components/Login";
 import { NowPlaying } from "./components/NowPlaying";
 import { QueueList } from "./components/QueueList";
 import { PlaylistsCard } from "./components/PlaylistsCard";
+import { MyPlaylists } from "./components/MyPlaylists";
 import { FallbackSettings } from "./components/FallbackSettings";
 import { History } from "./components/History";
 import { Users } from "./components/Users";
@@ -159,6 +160,7 @@ export default function App() {
             <NowPlaying queue={queue} player={player} user={user} />
             <QueueList queue={queue} user={user} onAdded={setQueue} />
             <PlaylistsCard queue={queue} user={user} onManage={() => go("fallback")} />
+            {user.permissions.includes("playlist:write") && <MyPlaylists onQueued={setQueue} />}
           </>
         )}
         {view === "queue" && !queue && <div className="center muted">Loading queue…</div>}

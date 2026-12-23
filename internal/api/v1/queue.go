@@ -7,6 +7,7 @@ import (
 
 	"central-station/internal/auth"
 	"central-station/internal/httpx"
+	"central-station/internal/library"
 	"central-station/internal/provider"
 	"central-station/internal/queue"
 	"central-station/internal/rbac"
@@ -104,6 +105,10 @@ func (a *api) addToQueue(w http.ResponseWriter, r *http.Request) error {
 			qp, err := rt.Queue.AddPlaylist(r.Context(), pl, u.ID, u.Name, shuffle)
 			if err != nil {
 				return providerError(err)
+			}
+			// It was just read afresh: keep the person's saved copy current.
+			if err := a.Library.Refresh(r.Context(), library.From(u.ID, pl)); err != nil {
+				a.logger().Warn("refresh saved playlist", "err", err)
 			}
 			httpx.JSON(w, http.StatusCreated, map[string]any{
 				"kind":     "playlist",

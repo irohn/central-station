@@ -21,6 +21,7 @@ import (
 	"central-station/internal/clips"
 	"central-station/internal/config"
 	"central-station/internal/httpx"
+	"central-station/internal/library"
 	"central-station/internal/mail"
 	"central-station/internal/provider"
 	"central-station/internal/rbac"
@@ -46,6 +47,7 @@ type Deps struct {
 	TTS      *tts.Client    // nil or unconfigured disables typed announcements
 	Settings settings.Store // small admin settings (default chime)
 	Alerts   alerts.Store   // scheduled announcements (nil disables)
+	Library  library.Store  // each person's saved playlists
 	Mail     *mail.Client   // verification email; nil or unconfigured = admins verify
 	// Overrides holds per-user permission overrides (in-memory). Optional.
 	Overrides *auth.Overrides
@@ -85,6 +87,9 @@ func Handler(d Deps) http.Handler {
 		mux.Handle("GET /auth/verify", httpx.HandlerFunc(a.verifyEmail))
 	}
 	mux.Handle("GET /me", auth.RequireAuth(httpx.HandlerFunc(a.me)))
+	mux.Handle("GET /me/playlists", auth.RequireAuth(httpx.HandlerFunc(a.listSavedPlaylists)))
+	mux.Handle("POST /me/playlists", a.perm(rbac.PlaylistWrite, a.savePlaylist))
+	mux.Handle("DELETE /me/playlists/{id}", auth.RequireAuth(httpx.HandlerFunc(a.deleteSavedPlaylist)))
 
 	// Providers & tracks
 	mux.Handle("GET /providers", auth.RequireAuth(httpx.HandlerFunc(a.listProviders)))

@@ -101,7 +101,7 @@ func TestPostgresUserStore(t *testing.T) {
 	if err := db.Migrate(ctx, pool); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `TRUNCATE users`); err != nil {
+	if _, err := pool.Exec(ctx, `TRUNCATE users CASCADE`); err != nil {
 		t.Fatal(err)
 	}
 	userStoreConformance(t, NewPostgres(pool))

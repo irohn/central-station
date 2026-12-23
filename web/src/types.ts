@@ -63,6 +63,18 @@ export interface QueuedPlaylist {
   playing: boolean;
 }
 
+/** A playlist the signed-in person saved (GET /me/playlists). */
+export interface SavedPlaylist {
+  id: string;
+  provider: string;
+  sourceId: string;
+  url: string;
+  title: string;
+  thumbnailUrl?: string;
+  trackCount: number;
+  createdAt: string;
+}
+
 /** Default-playlist summary embedded in every queue snapshot. */
 export interface FallbackState {
   enabled: boolean;
